@@ -84,5 +84,10 @@ def search(jobs, city=None, role_contains=None, fresher_only=True):
             job for job in results
             if query in job.get("title", "").casefold()
         ]
+        
+    results.sort(
+        key=lambda job: job.get("posted_on") or "",
+        reverse=True
+    )
 
     return results

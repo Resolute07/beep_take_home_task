@@ -1,4 +1,4 @@
-from jobfeed.feed import normalize_city, min_years, is_fresher, dedupe
+from jobfeed.feed import normalize_city, min_years, is_fresher, dedupe, search
 
 def test_city_aliases_ignore_case():
     assert normalize_city("bangalore") == "Bengaluru"
@@ -135,3 +135,39 @@ def test_bangalore_alias(client):
     assert data["count"] == 1
     assert data["jobs"][0]["city"] == "Bengaluru"
 
+
+
+def test_search_returns_newest_jobs_first():
+    jobs = [
+        {
+            "company": "Company A",
+            "title": "Developer",
+            "city": "Pune",
+            "experience": "Fresher",
+            "posted_on": "2026-10-10",
+        },
+        {
+            "company": "Company B",
+            "title": "Developer",
+            "city": "Pune",
+            "experience": "Fresher",
+            "posted_on": "2026-11-25",
+        },
+        {
+            "company": "Company C",
+            "title": "Developer",
+            "city": "Pune",
+            "experience": "Fresher",
+            "posted_on": "2026-11-01",
+        },
+    ]
+
+    results = search(jobs)
+
+    assert [
+        job["posted_on"] for job in results
+    ] == [
+        "2026-11-25",
+        "2026-11-01",
+        "2026-10-10",
+    ]
